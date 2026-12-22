@@ -17,6 +17,7 @@ import {
   LibraryItems,
 } from "@excalidraw/excalidraw/types";
 import { vscode } from "./vscode.ts";
+import { getElementLinkTarget, jumpToElement, TocSidebar } from "./Toc.tsx";
 
 function detectTheme() {
   switch (document.body.className) {
@@ -180,6 +181,14 @@ export default function App(props: {
           )
         }
         onLinkOpen={(element, event) => {
+          // "Copy link to object" links: jump on the canvas instead of
+          // handing a vscode-webview:// URL to the browser
+          const target = getElementLinkTarget(element.link);
+          if (target && excalidrawAPI) {
+            event.preventDefault();
+            jumpToElement(excalidrawAPI, target);
+            return;
+          }
           vscode.postMessage({
             type: "link-open",
             url: element.link,
@@ -199,7 +208,9 @@ export default function App(props: {
             library: serializeLibraryAsJSON(libraryItems),
           });
         }}
-      />
+      >
+        <TocSidebar api={excalidrawAPI} />
+      </Excalidraw>
     </div>
   );
 }
