@@ -172,7 +172,7 @@ export default function App(props: {
           libraryItems: props.libraryItems,
           scrollToContent: true,
         }}
-        libraryReturnUrl={"vscode://pomdtr.excalidraw-editor/importLib"}
+        libraryReturnUrl={"vscode://XSAM.excalidraw/importLib"}
         onChange={(elements, appState, files) =>
           props.onChange(
             elements,

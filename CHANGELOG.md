@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- first version of the XSAM fork, based on 3.9.3 of the original extension
+- add a table of contents tab to the sidebar
+- open "Copy link to object" links on the canvas instead of in the browser
+
 ## 3.9.0
 
 - add support for linking to local files

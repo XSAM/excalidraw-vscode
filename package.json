@@ -1,10 +1,10 @@
 {
-    "name": "excalidraw-editor",
+    "name": "excalidraw",
     "icon": "assets/logo.png",
-    "displayName": "Excalidraw",
+    "displayName": "Excalidraw (XSAM)",
     "description": "Draw schemas in VS Code using Excalidraw",
     "version": "3.9.3",
-    "publisher": "pomdtr",
+    "publisher": "XSAM",
     "engines": {
         "vscode": "^1.63.0"
     },
@@ -28,7 +28,7 @@
     ],
     "repository": {
         "type": "git",
-        "url": "https://github.com/excalidraw/excalidraw-vscode"
+        "url": "https://github.com/XSAM/excalidraw-vscode"
     },
     "browser": "./dist/extension.js",
     "contributes": {

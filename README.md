@@ -1,4 +1,6 @@
-# Excalidraw
+# Excalidraw (XSAM)
+
+> This is an unofficial fork of the [Excalidraw extension](https://github.com/excalidraw/excalidraw-vscode) by pomdtr, with extra features such as a [table of contents](#table-of-contents). Both extensions open the same files and use the same command names, so disable the original one while using this one.
 
 This extension integrates Excalidraw into VS Code.
 To use it, create an empty file with a `.excalidraw`, `.excalidraw.json`, `.excalidraw.svg` or `.excalidraw.png` extension and open it in Visual Studio Code.
@@ -8,6 +10,7 @@ Try the web version at : <https://excalidraw.com/>
 ![demo](./medias/screenshot.png)
 
 - [Features](#features)
+  - [Table of Contents](#table-of-contents)
   - [Edit Images](#edit-images)
   - [Draw from your browser](#draw-from-your-browser)
   - [Switch Editor Theme](#switch-editor-theme)
@@ -20,6 +23,10 @@ Try the web version at : <https://excalidraw.com/>
 - [Note for Contributors](#note-for-contributors)
 
 ## Features
+
+### Table of Contents
+
+Open the sidebar and select the **TOC** tab to see an outline of your drawing. It lists frames, and texts that start with `# ` (use more `#` for nested headings). Click an entry to zoom to that section.
 
 ### Edit Images
 
