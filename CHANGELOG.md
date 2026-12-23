@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.10.0
 
 - first version of the XSAM fork, based on 3.9.3 of the original extension
 - add a table of contents tab to the sidebar

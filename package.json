@@ -3,7 +3,7 @@
     "icon": "assets/logo.png",
     "displayName": "Excalidraw (XSAM)",
     "description": "Draw schemas in VS Code using Excalidraw",
-    "version": "3.9.3",
+    "version": "3.10.0",
     "publisher": "XSAM",
     "engines": {
         "vscode": "^1.63.0"
