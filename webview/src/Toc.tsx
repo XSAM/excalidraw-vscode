@@ -13,18 +13,86 @@ type TocItem = { id: string; title: string; level: number };
 
 export const TOC_TAB = "toc";
 
-/** Reading order: rows from top to bottom, then left to right in each row. */
-function inReadingOrder<T extends SceneElement>(elements: T[]): T[] {
-  const rows: T[][] = [];
-  for (const element of [...elements].sort((a, b) => a.y - b.y)) {
-    const row = rows[rows.length - 1];
-    if (row && element.y < row[0].y + row[0].height / 2) {
-      row.push(element);
+type Group = { ids: string[]; x1: number; y1: number; x2: number; y2: number };
+
+/** Rows from top to bottom, then left to right in each row. */
+function inRowOrder(groups: Group[]): Group[] {
+  const rows: Group[][] = [];
+  for (const group of [...groups].sort((a, b) => a.y1 - b.y1)) {
+    const first = rows[rows.length - 1]?.[0];
+    const shorter = first && Math.min(first.y2 - first.y1, group.y2 - group.y1);
+    if (first && group.y1 < first.y1 + shorter / 2) {
+      rows[rows.length - 1].push(group);
     } else {
-      rows.push([element]);
+      rows.push([group]);
     }
   }
-  return rows.flatMap((row) => row.sort((a, b) => a.x - b.x));
+  return rows.flatMap((row) => row.sort((a, b) => a.x1 - b.x1));
+}
+
+/** Gaps up to this many times the smallest one count as equally close. */
+const GAP_TOLERANCE = 1.5;
+
+/**
+ * Reading order by proximity: the closest boxes are read together, so a tight
+ * column is finished before moving on to a panel further to the right. Boxes
+ * that are about equally far apart, as in a grid, are read row by row.
+ */
+export function inReadingOrder(
+  boxes: { id: string; box: SceneElement }[]
+): string[] {
+  const groupOf: Group[] = boxes.map(({ id, box }) => ({
+    ids: [id],
+    x1: box.x,
+    y1: box.y,
+    x2: box.x + box.width,
+    y2: box.y + box.height,
+  }));
+  const gaps = groupOf
+    .flatMap((a, i) =>
+      groupOf.slice(i + 1).map((b, j) => ({
+        a: i,
+        b: i + 1 + j,
+        gap: Math.hypot(
+          Math.max(0, a.x1 - b.x2, b.x1 - a.x2),
+          Math.max(0, a.y1 - b.y2, b.y1 - a.y2)
+        ),
+      }))
+    )
+    .sort((a, b) => a.gap - b.gap);
+
+  for (let i = 0; i < gaps.length; ) {
+    const { a, b, gap } = gaps[i];
+    if (groupOf[a] === groupOf[b]) {
+      i++;
+      continue;
+    }
+    // Join everything about this close in one go, so that it is ordered as a
+    // whole rather than pair by pair
+    const clusters = new Map<Group, Set<Group>>();
+    const clusterOf = (group: Group) => clusters.get(group) ?? new Set([group]);
+    for (; i < gaps.length && gaps[i].gap <= gap * GAP_TOLERANCE; i++) {
+      const merged = new Set([
+        ...clusterOf(groupOf[gaps[i].a]),
+        ...clusterOf(groupOf[gaps[i].b]),
+      ]);
+      merged.forEach((group) => clusters.set(group, merged));
+    }
+    for (const cluster of new Set(clusters.values())) {
+      const members = inRowOrder([...cluster]);
+      const joined: Group = {
+        ids: members.flatMap((group) => group.ids),
+        x1: Math.min(...members.map((group) => group.x1)),
+        y1: Math.min(...members.map((group) => group.y1)),
+        x2: Math.max(...members.map((group) => group.x2)),
+        y2: Math.max(...members.map((group) => group.y2)),
+      };
+      groupOf.forEach((group, index) => {
+        if (cluster.has(group)) groupOf[index] = joined;
+      });
+    }
+  }
+  return groupOf[0]?.ids ?? [];
 }
 
 const HEADING = /^(#{1,6})\s+(.+)/;
@@ -56,11 +124,17 @@ function inOutlineOrder(all: SceneElements, entries: SceneElement[]) {
     const key = parent?.owner.id;
     children.set(key, [...(children.get(key) ?? []), entry]);
   }
+  // Compare whole sections, as the gaps between headings alone also depend on
+  // how much is written below each of them
+  const boxes = new Map(sections.map((s) => [s.owner.id, s.section]));
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const visit = (key?: string): SceneElement[] =>
-    inReadingOrder(children.get(key) ?? []).flatMap((el) => [
-      el,
-      ...visit(el.id),
-    ]);
+    inReadingOrder(
+      (children.get(key) ?? []).map((el) => ({
+        id: el.id,
+        box: boxes.get(el.id) ?? el,
+      }))
+    ).flatMap((id) => [byId.get(id)!, ...visit(id)]);
   return visit();
 }
 
