@@ -28,6 +28,8 @@ Try the web version at : <https://excalidraw.com/>
 
 Open the sidebar and select the **TOC** tab to see an outline of your drawing. It lists frames, and texts that start with `# ` (use more `#` for nested headings). Click an entry to zoom to that section.
 
+The extension remembers the sidebar tab you had open, whether it was pinned, and whether you were in view mode, and opens the next file the same way.
+
 ### Edit Images
 
 The source of the drawing can be embedded directly in a PNG or SVG image. Just create a new `.excalidraw.png` or `.excalidraw.svg` file.

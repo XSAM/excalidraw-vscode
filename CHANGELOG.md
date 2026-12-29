@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- open files with the sidebar tab, sidebar pin and view mode that were last used
+
 ## 3.10.0
 
 - first version of the XSAM fork, based on 3.9.3 of the original extension

@@ -121,6 +121,7 @@ async function main() {
           }
           name={config.name}
           viewModeEnabled={config.viewModeEnabled}
+          uiState={config.uiState}
           theme={config.theme}
           onChange={debouncedOnChange(
             sendChanges,

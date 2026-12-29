@@ -169,6 +169,12 @@ export class ExcalidrawEditor {
           case "change":
             await this.document.update(new Uint8Array(msg.content));
             break;
+          case "ui-state-change":
+            await this.context.globalState.update("uiState", {
+              ...this.getUIState(),
+              ...msg.state,
+            });
+            break;
           case "link-open":
             await openLink(vscode.Uri.parse(msg.url), this.document.uri);
             break;
@@ -260,6 +266,7 @@ export class ExcalidrawEditor {
       contentType: this.document.contentType,
       library: await this.loadLibrary(libraryUri),
       viewModeEnabled: this.isViewOnly() || undefined,
+      uiState: this.getUIState(),
       theme: this.getTheme(),
       imageParams: this.getImageParams(),
       langCode: this.getLanguage(),
@@ -274,6 +281,11 @@ export class ExcalidrawEditor {
       onDidChangeLibrary.dispose();
       onDidChangeEmbedConfiguration.dispose();
     });
+  }
+
+  /** Sidebar and view mode as last used, in any file. */
+  private getUIState() {
+    return this.context.globalState.get<Record<string, unknown>>("uiState", {});
   }
 
   private getImageParams() {

@@ -17,6 +17,7 @@ import {
   LibraryItems,
 } from "@excalidraw/excalidraw/types";
 import { vscode } from "./vscode.ts";
+import { UIState, useRememberUIState } from "./uiState.ts";
 import { getElementLinkTarget, jumpToElement, TocSidebar } from "./Toc.tsx";
 
 function detectTheme() {
@@ -71,7 +72,8 @@ export default function App(props: {
   name: string;
   theme: string;
   langCode: string;
-  viewModeEnabled: boolean;
+  viewModeEnabled?: boolean;
+  uiState: UIState;
   libraryItems?: LibraryItems;
   imageParams: {
     exportBackground: boolean;
@@ -90,6 +92,10 @@ export default function App(props: {
   const { theme, setThemeConfig } = useTheme(props.theme);
   const [imageParams, setImageParams] = useState(props.imageParams);
   const [langCode, setLangCode] = useState(props.langCode);
+  const rememberUIState = useRememberUIState(
+    props.uiState,
+    props.viewModeEnabled !== undefined
+  );
 
   useEffect(() => {
     if (!props.dirty) {
@@ -169,17 +175,19 @@ export default function App(props: {
         viewModeEnabled={props.viewModeEnabled}
         initialData={{
           ...props.initialData,
+          appState: { ...props.initialData?.appState, ...props.uiState },
           libraryItems: props.libraryItems,
           scrollToContent: true,
         }}
         libraryReturnUrl={"vscode://XSAM.excalidraw/importLib"}
-        onChange={(elements, appState, files) =>
+        onChange={(elements, appState, files) => {
+          rememberUIState(appState);
           props.onChange(
             elements,
             { ...appState, ...imageParams, exportEmbedScene: true },
             files
-          )
-        }
+          );
+        }}
         onLinkOpen={(element, event) => {
           // "Copy link to object" links: jump on the canvas instead of
           // handing a vscode-webview:// URL to the browser
